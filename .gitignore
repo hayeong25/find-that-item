@@ -1,0 +1,21 @@
+# 설치된 Node.js 의존성
+node_modules/
+
+# Next.js 빌드 결과와 캐시
+.next/
+
+# Vercel CLI의 로컬 프로젝트 설정
+.vercel/
+
+# Next.js 정적 내보내기 결과
+out/
+
+# 환경 변수 파일 제외, .env.example 예외
+.env*
+!.env.example
+
+# TypeScript 증분 빌드 정보
+*.tsbuildinfo
+
+# Next.js가 자동 생성하는 타입 선언
+next-env.d.ts
