@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Category } from './repository.ts';
+import { parseSearch, yes24SearchCategories } from './search-products.ts';
+import { parseYes24CategoryMap } from './yes24-category-map.ts';
+
+test('search validates repeated parameters, keyword limits and PostgreSQL identifiers', () => {
+  assert.deepEqual(parseSearch({ q: '  키보드   87키  ', category: '10' }), {
+    keyword: '키보드 87키', category: '10', invalidKeyword: false, invalidCategory: false,
+  });
+  assert.equal(parseSearch({ q: ['a', 'b'] }).invalidKeyword, true);
+  assert.equal(parseSearch({ q: '키'.repeat(121) }).invalidKeyword, true);
+  assert.equal(parseSearch({ q: 'a\0b' }).invalidKeyword, true);
+  assert.equal(parseSearch({ category: '9223372036854775808' }).invalidCategory, true);
+});
+
+test('book eligibility uses known taxonomy and the exact approved source, without widening a leaf', (context) => {
+  const previous = process.env.YES24_CATEGORY_MAP_JSON;
+  process.env.YES24_CATEGORY_MAP_JSON = JSON.stringify({ '국내도서-소설/시/희곡-검증용 소설': '소설책' });
+  context.after(() => {
+    if (previous === undefined) delete process.env.YES24_CATEGORY_MAP_JSON;
+    else process.env.YES24_CATEGORY_MAP_JSON = previous;
+  });
+  const categories: Category[] = [
+    { id: '1', parent_id: null, level: 1, name: '도서·문구' },
+    { id: '2', parent_id: '1', level: 2, name: '도서' },
+    { id: '3', parent_id: '2', level: 3, name: '소설책' },
+    { id: '4', parent_id: '2', level: 3, name: '그림책' },
+    { id: '5', parent_id: '1', level: 2, name: '문구·사무용품' },
+  ];
+  assert.equal(yes24SearchCategories(categories).enabled, true);
+  assert.equal(yes24SearchCategories(categories, categories[1]).mapping, null);
+  assert.deepEqual(yes24SearchCategories(categories, categories[2]).mapping, new Map([['국내도서-소설/시/희곡-검증용 소설', '3']]));
+  assert.equal(yes24SearchCategories(categories, categories[3]).enabled, false);
+  assert.equal(yes24SearchCategories(categories, categories[4]).enabled, false);
+});
+
+test('Yes24 map starts empty and rejects public broad classes or unknown target leaves', () => {
+  assert.deepEqual(parseYes24CategoryMap('{}'), new Map());
+  assert.throws(() => parseYes24CategoryMap('{"국내도서":"소설책"}'), /YES24_CATEGORY_MAP_JSON/);
+  assert.throws(() => parseYes24CategoryMap('{"국내도서-소설/시/희곡":"시집"}'), /YES24_CATEGORY_MAP_JSON/);
+  assert.throws(() => parseYes24CategoryMap('{"국내도서-검증용 소설":"도서"}'), /YES24_CATEGORY_MAP_JSON/);
+});
