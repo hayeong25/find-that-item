@@ -64,7 +64,7 @@ export default function AuthForm({ mode, returnTo, available }: { mode: 'login' 
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!available || isSubmitting) return;
+    if (isSubmitting) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
     const credentials = {
@@ -72,6 +72,7 @@ export default function AuthForm({ mode, returnTo, available }: { mode: 'login' 
       password: String(fields.get('password') ?? ''),
     };
     return submit(async () => {
+      if (!available) return { message: authServiceError };
       const { error } = isSignUp
         ? await authClient.signUp.email({ ...credentials, name: String(fields.get('name') ?? '').trim() })
         : await authClient.signIn.email(credentials);
@@ -101,10 +102,9 @@ export default function AuthForm({ mode, returnTo, available }: { mode: 'login' 
         );
       })}
       {error && !error.field && <p className="form-error" role="alert">{error.message}</p>}
-      <button className="button button-primary" type="submit" disabled={isSubmitting || !available}>
+      <button className="button button-primary" type="submit" disabled={isSubmitting}>
         {isSignUp ? '가입하기' : error?.field === 'password' ? '다시 로그인' : '로그인'}
       </button>
-      {!available && <p className="form-error" role="status">{isSignUp ? '현재 가입할 수 없습니다.' : '현재 로그인할 수 없습니다.'}</p>}
     </form>
   );
 }
