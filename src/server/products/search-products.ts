@@ -1,4 +1,5 @@
 import type { ProductSummary } from '../../products/product-summary.ts';
+import { isFeaturedSearchCategory, resolveSearchCategories } from '../../products/search-categories.ts';
 import { isCatalogId } from '../validation.ts';
 import { listCategories, searchAdpick, type Category } from './repository.ts';
 import { searchYes24 } from './yes24.ts';
@@ -16,7 +17,7 @@ export function parseSearch(params: SearchParams) {
     keyword,
     category,
     invalidKeyword: Array.isArray(params.q) || keyword.length > maxSearchLength || keyword.includes('\0'),
-    invalidCategory: Array.isArray(params.category) || Boolean(category && !isCatalogId(category)),
+    invalidCategory: Array.isArray(params.category) || Boolean(category && !isCatalogId(category) && !isFeaturedSearchCategory(category)),
   };
 }
 
@@ -69,12 +70,12 @@ export async function searchProducts(params: SearchParams) {
   const categories = loadedCategories ?? [];
   const booksOnly = isAdpickDisabled();
   const availableCategories = booksOnly ? bookSearchCategories(categories) : categories;
-  const selected = availableCategories.find((category) => category.id === input.category);
+  const selected = resolveSearchCategories(availableCategories, input.category, booksOnly);
   const products: ProductSummary[] = [];
   if (!loadedCategories) notices.push('상품 분류를 불러오지 못했습니다.');
   if (input.invalidKeyword) notices.push(`검색어는 ${maxSearchLength}자 이하로 한 번만 입력해 주세요.`);
-  if (input.invalidCategory || (input.category && loadedCategories && !selected)) notices.push('등록된 카테고리를 선택해 주세요.');
-  const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || Boolean(selected));
+  if (input.invalidCategory || (input.category && loadedCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
+  const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || selected.length > 0);
   const submitted = Boolean(input.keyword || input.category || input.invalidKeyword || input.invalidCategory);
   const hasSearchCriteria = valid && (!booksOnly || Boolean(input.keyword));
   const result = {
@@ -83,8 +84,8 @@ export async function searchProducts(params: SearchParams) {
   };
   if (!submitted || !hasSearchCriteria) return result;
 
-  const filters = selected ? leafIds(categories, selected) : null;
-  const books = yes24SearchCategories(categories, selected);
+  const filters = selected.length ? [...new Set(selected.flatMap((category) => leafIds(categories, category)))] : null;
+  const books = yes24SearchCategories(categories, selected[0]);
   if (input.keyword && books.unmapped) notices.push('이 소분류는 예스24 분류 연결을 확인 중입니다. 도서 전체에서 검색할 수 있습니다.');
   const [adpick, yes24] = await Promise.allSettled([
     booksOnly ? [] : searchAdpick(input.keyword, filters),

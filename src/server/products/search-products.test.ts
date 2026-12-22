@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { resolveSearchCategories } from '../../products/search-categories.ts';
 import type { Category } from './repository.ts';
 import { parseSearch, yes24SearchCategories } from './search-products.ts';
 import { parseYes24CategoryMap } from './yes24-category-map.ts';
@@ -12,6 +13,18 @@ test('search validates repeated parameters, keyword limits and PostgreSQL identi
   assert.equal(parseSearch({ q: '키'.repeat(121) }).invalidKeyword, true);
   assert.equal(parseSearch({ q: 'a\0b' }).invalidKeyword, true);
   assert.equal(parseSearch({ category: '9223372036854775808' }).invalidCategory, true);
+});
+
+test('featured search categories resolve both taxonomy branches without enabling non-book groups in book mode', () => {
+  const categories: Category[] = [
+    { id: '22', parent_id: null, level: 1, name: '가전' },
+    { id: '86', parent_id: null, level: 1, name: '디지털·컴퓨터' },
+    { id: '74', parent_id: '73', level: 2, name: '도서' },
+  ];
+  assert.equal(parseSearch({ category: 'electronics' }).invalidCategory, false);
+  assert.deepEqual(resolveSearchCategories(categories, 'electronics', false), categories.slice(0, 2));
+  assert.deepEqual(resolveSearchCategories(categories, 'electronics', true), []);
+  assert.deepEqual(resolveSearchCategories(categories, 'books', true), [categories[2]]);
 });
 
 test('book eligibility uses known taxonomy and the exact approved source, without widening a leaf', (context) => {
