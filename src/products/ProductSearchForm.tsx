@@ -47,7 +47,7 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
                 ))}
               </select>
             </label>}
-            <button className="button button-primary" type="submit">{home ? '검색하기' : '다시 검색'}</button>
+            <button className="button button-primary" type="submit">검색</button>
           </div>
           {home && !booksOnly && <fieldset className="search-chips">
             <legend className="sr-only">카테고리</legend>
