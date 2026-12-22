@@ -20,9 +20,7 @@ test('login return rejects external URLs, alternate separators and unapproved in
 
 test('authentication cancellation preserves public search parameters and never returns a guest to favorites', () => {
   const origin = '/search?q=keyboard&category=86&source=merchant&sort=price-asc';
-  const url = new URL(loginHref('/account/favorites', origin), 'https://test.invalid');
-  assert.equal(url.searchParams.get('returnTo'), '/account/favorites');
-  assert.equal(authBackPath(url.searchParams.get('backTo')), origin);
+  assert.equal(authBackPath(origin), origin);
   for (const invalid of [undefined, '//example.com', '/account/favorites?page=2', '/signup']) {
     assert.equal(authBackPath(invalid), '/');
   }

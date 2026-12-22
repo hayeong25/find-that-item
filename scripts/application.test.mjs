@@ -155,6 +155,7 @@ test('production pages and public APIs support search, email sessions, favorites
   const favorites = '/account/favorites';
   const home = await (await request('/')).text();
   assert.match(home, /추천 상품/);
+  assert.doesNotMatch(home, /class="nav-favorites"/);
   assert.match(home, /핫딜/);
   assert.match(home, /테스트용 소파/);
   assert.match(home, /35,000원/);
@@ -198,6 +199,7 @@ test('production pages and public APIs support search, email sessions, favorites
   assert.equal(Object.hasOwn(await signup.json(), 'token'), false);
   const session = await (await auth('get-session', 200)).json();
   assert.equal(session.user.email, credentials.email);
+  assert.match(await (await request('/')).text(), /class="nav-favorites"/);
   assert.equal(Object.hasOwn(session.session, 'token'), false);
   const signedInPage = await request('/login?returnTo=' + encodeURIComponent(search));
   assert.equal(signedInPage.status, 307);

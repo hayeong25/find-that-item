@@ -31,8 +31,6 @@ export function authBackPath(value: unknown) {
   return path.split('?')[0] === favoritesRoute ? '/' : path;
 }
 
-export function loginHref(returnTo: string, backTo?: string) {
-  const query = new URLSearchParams({ returnTo: safeReturnPath(returnTo) });
-  if (backTo !== undefined) query.set('backTo', authBackPath(backTo));
-  return `/login?${query}`;
+export function loginHref(returnTo: string) {
+  return `/login?${new URLSearchParams({ returnTo: safeReturnPath(returnTo) })}`;
 }
