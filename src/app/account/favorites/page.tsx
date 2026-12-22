@@ -5,6 +5,7 @@ import { getSession } from '../../../server/auth';
 import { listFavorites } from '../../../server/favorites';
 import { favoritesPageNumber, favoritesPath, loginHref } from '../return-path';
 import FavoriteForm from './FavoriteForm';
+import SiteHeader from '../../SiteHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,9 @@ export default async function FavoritesPage({ searchParams }: PageProps<'/accoun
   const hasPreviousPage = pageNumber > 1;
 
   return (
-    <main id="main" className="page-shell account-page">
+    <>
+      <SiteHeader returnTo={returnTo} />
+      <main id="main" className="page-shell account-page">
       <h1>내 관심 상품</h1>
       {!favorites && <p role="alert">관심 상품 목록을 불러올 수 없습니다.</p>}
       {favorites?.items.length === 0 && (
@@ -47,6 +50,7 @@ export default async function FavoritesPage({ searchParams }: PageProps<'/accoun
           {favorites.hasNextPage && <Link href={favoritesPath(pageNumber + 1)} rel="next" prefetch={false}>다음</Link>}
         </nav>
       )}
-    </main>
+      </main>
+    </>
   );
 }

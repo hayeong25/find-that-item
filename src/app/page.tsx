@@ -5,6 +5,7 @@ import { isAdpickDisabled } from '../server/products/adpick';
 import { bookSearchCategories } from '../server/products/search-products';
 import Link from 'next/link';
 import Icon from './Icon';
+import SiteHeader from './SiteHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <SiteHeader />
       <main id="main" className="home">
         <ProductSearchPanel categories={filters} booksOnly={booksOnly} home>
           {!categories && <p className="notice" role="status">카테고리를 불러오지 못했습니다.</p>}

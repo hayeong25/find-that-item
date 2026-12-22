@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import SiteHeader from './SiteHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -14,7 +13,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <a href="#main" className="skip-link">본문으로 건너뛰기</a>
-        <SiteHeader />
         {children}
       </body>
     </html>

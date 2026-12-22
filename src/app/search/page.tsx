@@ -4,6 +4,7 @@ import ProductSearchPanel from '../../products/ProductSearchForm';
 import { featuredSearchCategories } from '../../products/search-categories';
 import { maxSearchLength, searchProducts } from '../../server/products/search-products';
 import Icon from '../Icon';
+import SiteHeader from '../SiteHeader';
 import SearchSort from './SearchSort';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +51,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
 
   return (
     <div className="search-layout">
+      <SiteHeader returnTo={searchPath} />
       <main id="main" className="search-main">
         <ProductSearchPanel categories={categories} keyword={keyword.slice(0, maxSearchLength)} selected={category} booksOnly={booksOnly}>
           <div className="search-summary">
