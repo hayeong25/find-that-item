@@ -124,7 +124,7 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .image-placeholder { display: grid; justify-items: center; gap: 4px; }
 .image-placeholder .icon { width: 30px; height: 30px; }
 .product-body { display: grid; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
-.product-body h3 { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.product-body h3 { font-size: 15px; font-weight: 650; line-height: 22px; overflow-wrap: anywhere; }
 .product-body h3 a:hover { text-decoration: underline; }
 .product-source { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--accent); font-weight: 700; }
 .affiliate-badge, .offer-badge { font-size: 12px; line-height: 18px; border-radius: 4px; }

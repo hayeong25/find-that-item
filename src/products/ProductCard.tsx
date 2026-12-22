@@ -6,6 +6,7 @@ import { getSession } from '../server/auth';
 import { getFavoriteKey, getFavoriteKeys } from '../server/favorites';
 import ProductImage from './ProductImage';
 import type { ProductSummary } from './product-summary';
+import Icon from '../app/Icon';
 
 const priceFormatter = new Intl.NumberFormat('ko-KR');
 const deadlineFormatter = new Intl.DateTimeFormat('ko-KR', {
@@ -19,19 +20,18 @@ export default function ProductCard({ product, favorite }: { product: ProductSum
   ].filter(Boolean).join(' · ');
   return (
     <article className="product-card">
-      <ProductImage key={product.imageUrl} src={product.imageUrl} />
+      <div className="product-media">
+        <ProductImage key={product.imageUrl} src={product.imageUrl} />
+        {offer && <p className="offer-badge">{offer}</p>}
+        {favorite && <div className="product-favorite">{favorite}</div>}
+      </div>
       <div className="product-body">
-        <p className="product-source">{product.source}{product.affiliate ? ' · 제휴 링크' : ''}</p>
-        <h3>{product.name}</h3>
-        <p className={product.priceKrw ? 'product-price' : 'product-price-unknown'}>
-          {product.priceKrw ? `${priceFormatter.format(product.priceKrw)}원` : '판매처에서 가격 확인'}
+        <p className="product-source">{product.source}{product.affiliate && <span className="affiliate-badge">제휴 링크</span>}</p>
+        <h3><a href={product.detailUrl} target="_blank" rel={product.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
+          aria-label={`${product.name} 상품 보러 가기`}>{product.name}</a></h3>
+        <p className={product.priceKrw !== null ? 'product-price' : 'product-price-unknown'}>
+          {product.priceKrw !== null ? `${priceFormatter.format(product.priceKrw)}원` : '가격 정보 없음 (판매처에서 확인)'}
         </p>
-        {offer && <p className="product-source">{offer}</p>}
-        <div className="product-actions">
-          <a href={product.detailUrl} target="_blank" rel={product.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
-            aria-label={`${product.name} 상품 보러 가기`}>상품 보러 가기 <span aria-hidden="true">↗</span></a>
-          {favorite}
-        </div>
       </div>
     </article>
   );
@@ -39,13 +39,15 @@ export default function ProductCard({ product, favorite }: { product: ProductSum
 
 type ShelfProps = {
   id: string;
-  title: string;
+  title: ReactNode;
+  action?: ReactNode;
+  hideTitle?: boolean;
   products: ProductSummary[];
   returnTo: string;
   children?: ReactNode;
 };
 
-export async function ProductShelf({ id, title, children, products, returnTo }: ShelfProps) {
+export async function ProductShelf({ id, title, action, hideTitle, children, products, returnTo }: ShelfProps) {
   const items = products.flatMap((product) => product.favorite ? [product.favorite] : []);
   const session = items.length ? await getSession() : null;
   const favorites = session && await getFavoriteKeys(session.user.id, items).catch(() => null);
@@ -53,7 +55,7 @@ export async function ProductShelf({ id, title, children, products, returnTo }: 
 
   function favoriteControl({ favorite: item, name }: ProductSummary) {
     if (!item || !returnTo) return null;
-    if (!session) return <Link href={loginHref(path)} aria-label={`${name} 로그인하고 찜하기`}>로그인하고 찜하기</Link>;
+    if (!session) return <Link href={loginHref(path)} className="favorite-button" aria-label={`${name} 로그인하고 찜하기`}><Icon name="heart" /></Link>;
     if (!favorites) return null;
     const favoriteId = favorites.get(getFavoriteKey(item));
     return favoriteId
@@ -62,7 +64,10 @@ export async function ProductShelf({ id, title, children, products, returnTo }: 
   }
   return (
     <section className="product-section" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
+      <div className={hideTitle ? 'sr-only' : 'section-heading'}>
+        <h2 id={id}>{title}</h2>
+        {action}
+      </div>
       {children}
       {!!products.length && (
         <ul className="product-grid">

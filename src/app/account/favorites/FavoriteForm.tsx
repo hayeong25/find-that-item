@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import type { ProductSummary } from '../../../products/product-summary';
 import { updateFavoriteAction } from './favorite-actions';
+import Icon from '../../Icon';
 
 type FavoriteFormProps = { returnTo: string; productName?: string } & (
   | { item: NonNullable<ProductSummary['favorite']>; favoriteId?: never }
@@ -21,8 +22,9 @@ export default function FavoriteForm({ favoriteId, item, returnTo, productName }
         <input key={name} type="hidden" name={name} value={item[name]} />
       ))}
       {favoriteId && <input type="hidden" name="favoriteId" value={favoriteId} />}
-      <button type="submit" disabled={isSubmitting} aria-label={productName ? `${productName} ${label}` : undefined}>
-        {label}
+      <button className="favorite-button" type="submit" disabled={isSubmitting} aria-pressed={Boolean(favoriteId)}
+        aria-label={productName ? `${productName} ${label}` : label}>
+        <Icon name="heart" />
       </button>
       {errorMessage && <p role="alert">{errorMessage}</p>}
     </form>
