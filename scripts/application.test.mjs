@@ -164,6 +164,9 @@ test('production pages and public APIs support search, email sessions, favorites
   assert.match(results, /테스트용 소파/);
   assert.match(results, /로그인하고 찜하기/);
   assert.match(await (await request('/search?browse=1')).text(), /테스트용 소파/);
+  const emptySubmission = await (await request('/search?q=&category=')).text();
+  assert.match(emptySubmission, /테스트용 소파/);
+  assert.doesNotMatch(emptySubmission, /검색어를 입력하거나 카테고리를 선택해 주세요/);
   const emptyCategory = await (await request('/search?category=86')).text();
   assert.match(emptyCategory, /href="\/search\?browse=1"[^>]*>검색 조건 초기화<\/a>/);
   assert.match(await (await request('/search?q=테스트용')).text(), /테스트용 소파/);

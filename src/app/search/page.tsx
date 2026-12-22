@@ -13,12 +13,12 @@ export const dynamic = 'force-dynamic';
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
   const params = await searchParams;
   const {
-    input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, hasSearchCriteria, categoryUnavailable, complete,
+    input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, browse,
+    hasSearchCriteria, categoryUnavailable, complete,
   } = await searchProducts(params);
   const sources = [...new Set(products.map((product) => product.source))];
   const source = typeof params.source === 'string' && sources.includes(params.source) ? params.source : '';
   const sort = params.sort === 'price-asc' || params.sort === 'price-desc' ? params.sort : '';
-  const browse = !booksOnly && params.browse === '1';
   const sortDirection = sort === 'price-desc' ? -1 : 1;
   const visibleProducts = products.filter((product) => !source || product.source === source);
   if (sort) {

@@ -77,11 +77,12 @@ export async function searchProducts(params: SearchParams) {
   if (input.invalidKeyword) notices.push(`검색어는 ${maxSearchLength}자 이하로 한 번만 입력해 주세요.`);
   if (input.invalidCategory || (input.category && hasCatalogCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
   const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || selected.length > 0);
-  const browse = !booksOnly && params.browse === '1';
+  const submittedEmptyForm = valid && typeof params.q === 'string' && !input.keyword && !input.category;
+  const browse = !booksOnly && (params.browse === '1' || submittedEmptyForm);
   const submitted = Boolean(input.keyword || input.category || input.invalidKeyword || input.invalidCategory || browse);
   const hasSearchCriteria = valid && (!booksOnly || Boolean(input.keyword));
   const result = {
-    input, categories: availableCategories, products, notices, submitted, valid, booksOnly,
+    input, categories: availableCategories, products, notices, submitted, valid, booksOnly, browse,
     hasSearchCriteria, categoryUnavailable, complete: !categoryUnavailable,
   };
   if (!submitted || !hasSearchCriteria || categoryUnavailable) return result;
