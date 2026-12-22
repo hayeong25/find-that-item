@@ -10,6 +10,7 @@ export default function SearchSort({ path, sort }: { path: string; sort: string 
       <select value={sort} onChange={(event) => {
         const url = new URL(path, window.location.origin);
         if (event.target.value) url.searchParams.set('sort', event.target.value);
+        else url.searchParams.delete('sort');
         router.push(`${url.pathname}${url.search}`);
       }}>
         <option value="">추천순</option>
