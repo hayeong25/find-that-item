@@ -163,6 +163,7 @@ test('production pages and public APIs support search, email sessions, favorites
   const results = await (await request(search)).text();
   assert.match(results, /테스트용 소파/);
   assert.match(results, /로그인하고 찜하기/);
+  assert.match(await (await request('/search?browse=1')).text(), /테스트용 소파/);
   assert.match(await (await request('/search?q=테스트용')).text(), /테스트용 소파/);
   assert.match(await (await request('/search?q=a&q=b')).text(), /120자 이하로 한 번만/);
   assert.match(await (await request('/search?category=abc')).text(), /등록된 카테고리를 선택/);
@@ -205,7 +206,9 @@ test('production pages and public APIs support search, email sessions, favorites
   }
 
   await submitFavorite(search);
-  assert.match(await (await request(favorites)).text(), /테스트용 소파/);
+  const saved = await (await request(favorites)).text();
+  assert.match(saved, /테스트용 소파/);
+  assert.match(saved, /총 1개 \(1 \/ 1 페이지\)/);
   await submitFavorite(favorites);
   assert.match(await (await request(favorites)).text(), /등록된 관심 상품이 없습니다/);
 
@@ -245,8 +248,8 @@ test('a Vercel deployment can search and favorite books with Adpick disabled', {
   const unavailable = await (await request('/search?q=장애&category=' + studyCategory)).text();
   assert.match(unavailable, /예스24 도서를 불러오지 못했습니다/);
   assert.match(unavailable, /전체 카테고리에서 다시 검색/);
-  assert.doesNotMatch(unavailable, /검색 조건에 맞는 상품이 없습니다/);
-  assert.match(await (await request('/search?q=빈결과')).text(), /검색 조건에 맞는 상품이 없습니다/);
+  assert.doesNotMatch(unavailable, /조건에 맞는 상품이나 도서를 찾지 못했습니다/);
+  assert.match(await (await request('/search?q=빈결과')).text(), /조건에 맞는 상품이나 도서를 찾지 못했습니다/);
 
   const signup = await request('/api/auth/sign-up/email', {
     method: 'POST',

@@ -29,6 +29,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
   const searchQuery = new URLSearchParams();
   if (keyword) searchQuery.set('q', keyword);
   if (category) searchQuery.set('category', category);
+  if (params.browse === '1' && !booksOnly) searchQuery.set('browse', '1');
   if (source) searchQuery.set('source', source);
   if (sort) searchQuery.set('sort', sort);
 
@@ -43,6 +44,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
 
   const categoryLabel = featuredSearchCategories(booksOnly).find(({ value }) => value === category)?.label
     ?? categories.find(({ id }) => id === category)?.name;
+  const empty = submitted && hasSearchCriteria && complete && products.length === 0;
   const searchPath = searchHref();
   const count = visibleProducts.length;
 
@@ -61,7 +63,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
             <span>{count ? `총 ${source ? 1 : sources.length}개 출처 · ${count}개 상품` : '0개 상품'}</span>
           </div>
         </ProductSearchPanel>
-        <div className="shell search-content">
+        <div className={`shell search-content${empty ? ' search-content-empty' : ''}`}>
           {notices.map((notice) => <p key={notice} className="notice" role="status">{notice}</p>)}
           {!complete && !count && category && keyword && <p className="notice">
             <Link className="text-action" href={searchHref({ category: '', source: '' })}>전체 카테고리에서 다시 검색</Link>
@@ -69,7 +71,15 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           {(!submitted || (valid && !hasSearchCriteria)) && <p className="notice">
             {booksOnly ? '도서명이나 저자 이름을 입력해 주세요.' : '검색어를 입력하거나 카테고리를 선택해 주세요.'}
           </p>}
-          {submitted && hasSearchCriteria && complete && !count && <p className="notice">검색 조건에 맞는 상품이 없습니다.</p>}
+          {empty && <section className="empty-state search-empty" aria-labelledby="search-empty-title">
+            <span className="empty-icon"><Icon name="emptySearch" /></span>
+            <h2 id="search-empty-title">조건에 맞는 상품이나 도서를 찾지 못했습니다</h2>
+            <div className="empty-actions">
+              {category && <Link className="button button-primary"
+                href={searchHref({ category: '', source: '', browse: keyword ? '' : '1' })}>전체 카테고리에서 다시 찾기</Link>}
+              <Link className="button" href="/search">검색 조건 초기화</Link>
+            </div>
+          </section>}
           {count > 0 && <>
             <div className="results-toolbar">
               <nav className="source-filters" aria-label="상품 출처">

@@ -8,7 +8,7 @@ import { isAdpickDisabled } from './adpick.ts';
 
 export const maxSearchLength = 120;
 
-type SearchParams = { q?: string | string[]; category?: string | string[] };
+type SearchParams = { q?: string | string[]; category?: string | string[]; browse?: string | string[] };
 
 export function parseSearch(params: SearchParams) {
   const keyword = typeof params.q === 'string' ? params.q.trim().replace(/\s+/g, ' ') : '';
@@ -76,7 +76,8 @@ export async function searchProducts(params: SearchParams) {
   if (input.invalidKeyword) notices.push(`검색어는 ${maxSearchLength}자 이하로 한 번만 입력해 주세요.`);
   if (input.invalidCategory || (input.category && loadedCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
   const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || selected.length > 0);
-  const submitted = Boolean(input.keyword || input.category || input.invalidKeyword || input.invalidCategory);
+  const browse = !booksOnly && params.browse === '1';
+  const submitted = Boolean(input.keyword || input.category || input.invalidKeyword || input.invalidCategory || browse);
   const hasSearchCriteria = valid && (!booksOnly || Boolean(input.keyword));
   const result = {
     input, categories: availableCategories, products, notices, submitted, valid, booksOnly,
