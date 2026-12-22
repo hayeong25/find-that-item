@@ -15,7 +15,7 @@ export default async function AccountNav({ returnTo = '/' }: { returnTo?: string
       </Link>
       {session ? (
         <>
-          <span>{session.user.name}님</span>
+          <span className="account-name" title={`${session.user.name}님`}>{session.user.name}님</span>
           <SignOutButton />
         </>
       ) : (

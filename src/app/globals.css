@@ -66,8 +66,9 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 750; white-space: nowrap; }
 .brand-icon { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 4px; color: var(--ink); background: var(--accent); }
 .brand-icon .icon { width: 20px; height: 20px; }
-.account-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 16px; }
+.account-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
 .account-nav > span { color: var(--muted); }
+.account-name { max-width: min(20ch, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-favorites { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 4px; font-weight: 700; }
 .nav-favorites .icon { color: var(--muted); }
 .nav-favorites:hover, .nav-favorites[aria-current] { color: var(--accent-soft); background: var(--raised); }
@@ -179,6 +180,7 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
   .shell { width: calc(100% - 32px); }
   .header-inner { gap: 8px; }
   .account-nav { gap: 4px 6px; }
+  .account-name { max-width: min(10ch, 100%); }
   .nav-favorites, .button-small { padding-inline: 6px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .product-body { padding: 12px; }
