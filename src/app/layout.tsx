@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import AccountNav from './account/AccountNav';
+import SiteHeader from './SiteHeader';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,12 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko">
       <body>
         <a href="#main" className="skip-link">본문으로 건너뛰기</a>
-        <header className="site-header">
-          <div className="header-inner">
-            <Link href="/" className="brand">딱찾템</Link>
-            <AccountNav />
-          </div>
-        </header>
+        <SiteHeader />
         {children}
       </body>
     </html>
