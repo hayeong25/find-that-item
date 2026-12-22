@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
   const params = await searchParams;
   const {
-    input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, hasSearchCriteria, complete,
+    input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, hasSearchCriteria, categoryUnavailable, complete,
   } = await searchProducts(params);
   const sources = [...new Set(products.map((product) => product.source))];
   const source = typeof params.source === 'string' && sources.includes(params.source) ? params.source : '';
@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
 
   const categoryLabel = featuredSearchCategories(booksOnly).find(({ value }) => value === category)?.label
     ?? categories.find(({ id }) => id === category)?.name;
-  const empty = submitted && hasSearchCriteria && complete && products.length === 0;
+  const empty = submitted && (categoryUnavailable || (hasSearchCriteria && complete)) && products.length === 0;
   const searchPath = searchHref();
   const count = visibleProducts.length;
 
@@ -68,17 +68,17 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
         </ProductSearchPanel>
         <div className={`shell search-content${empty ? ' search-content-empty' : ''}`}>
           {notices.map((notice) => <p key={notice} className="notice" role="status">{notice}</p>)}
-          {!complete && !count && category && keyword && <p className="notice">
+          {!empty && !complete && !count && category && keyword && <p className="notice">
             <Link className="text-action" href={searchHref({ category: '', source: '' })}>전체 카테고리에서 다시 검색</Link>
           </p>}
-          {(!submitted || (valid && !hasSearchCriteria)) && <p className="notice">
+          {!empty && (!submitted || (valid && !hasSearchCriteria)) && <p className="notice">
             {booksOnly ? '도서명이나 저자 이름을 입력해 주세요.' : '검색어를 입력하거나 카테고리를 선택해 주세요.'}
           </p>}
           {empty && <section className="empty-state search-empty" aria-labelledby="search-empty-title">
             <span className="empty-icon"><Icon name="emptySearch" /></span>
             <h2 id="search-empty-title">조건에 맞는 상품이나 도서를 찾지 못했습니다</h2>
             <div className="empty-actions">
-              {category && <Link className="button button-primary"
+              {category && !categoryUnavailable && <Link className="button button-primary"
                 href={searchHref({ category: '', source: '', browse: keyword ? '' : '1' })}>전체 카테고리에서 다시 찾기</Link>}
               <Link className="button" href="/search">검색 조건 초기화</Link>
             </div>

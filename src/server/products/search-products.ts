@@ -73,8 +73,7 @@ export async function searchProducts(params: SearchParams) {
   const availableCategories = booksOnly ? bookSearchCategories(categories) : categories;
   const selected = resolveSearchCategories(availableCategories, input.category, booksOnly);
   const products: ProductSummary[] = [];
-  const categoryUnavailable = Boolean(input.category && !input.invalidCategory && !hasCatalogCategories);
-  if (categoryUnavailable) notices.push('현재 선택한 카테고리의 상품을 조회할 수 없습니다.');
+  const categoryUnavailable = Boolean(input.category && !input.invalidKeyword && !input.invalidCategory && !hasCatalogCategories);
   if (input.invalidKeyword) notices.push(`검색어는 ${maxSearchLength}자 이하로 한 번만 입력해 주세요.`);
   if (input.invalidCategory || (input.category && hasCatalogCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
   const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || selected.length > 0);
@@ -83,7 +82,7 @@ export async function searchProducts(params: SearchParams) {
   const hasSearchCriteria = valid && (!booksOnly || Boolean(input.keyword));
   const result = {
     input, categories: availableCategories, products, notices, submitted, valid, booksOnly,
-    hasSearchCriteria, complete: !categoryUnavailable,
+    hasSearchCriteria, categoryUnavailable, complete: !categoryUnavailable,
   };
   if (!submitted || !hasSearchCriteria || categoryUnavailable) return result;
 

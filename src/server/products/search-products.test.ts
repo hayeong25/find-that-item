@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { resolveSearchCategories, rootSearchCategories } from '../../products/search-categories.ts';
 import type { Category } from './repository.ts';
-import { parseSearch, yes24SearchCategories } from './search-products.ts';
+import { parseSearch, searchProducts, yes24SearchCategories } from './search-products.ts';
 import { parseYes24CategoryMap } from './yes24-category-map.ts';
 
 test('database-independent category options match taxonomy headings and seeded IDs', () => {
@@ -23,6 +23,22 @@ test('search validates repeated parameters, keyword limits and PostgreSQL identi
   assert.equal(parseSearch({ q: '키'.repeat(121) }).invalidKeyword, true);
   assert.equal(parseSearch({ q: 'a\0b' }).invalidKeyword, true);
   assert.equal(parseSearch({ category: '9223372036854775808' }).invalidCategory, true);
+});
+
+test('an unavailable category catalog exposes an empty-state fallback without reporting a completed lookup', async (context) => {
+  const previous = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = '';
+  context.after(() => {
+    if (previous === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previous;
+  });
+
+  const result = await searchProducts({ category: '86' });
+  assert.equal(result.categoryUnavailable, true);
+  assert.equal(result.complete, false);
+  assert.deepEqual(result.products, []);
+  assert.deepEqual(result.notices, []);
+  assert.equal((await searchProducts({ category: 'invalid' })).categoryUnavailable, false);
 });
 
 test('featured search categories resolve both taxonomy branches without enabling non-book groups in book mode', () => {
