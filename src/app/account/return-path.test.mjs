@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { favoritesPageNumber, loginHref, safeReturnPath } from './return-path.ts';
+import { authBackPath, favoritesPageNumber, loginHref, safeReturnPath } from './return-path.ts';
 import { authInputLimits, validAuthInput } from './auth-input.ts';
 
 test('login returns to an allowed search with its keyword and category intact', () => {
@@ -15,6 +15,16 @@ test('login returns to an allowed search with its keyword and category intact', 
 test('login return rejects external URLs, alternate separators and unapproved internal routes', () => {
   for (const path of ['//example.com/search', 'https://example.com/search', '/\\example.com/search', '/api/auth/sign-out', '/login']) {
     assert.equal(safeReturnPath(path), '/');
+  }
+});
+
+test('authentication cancellation preserves public search parameters and never returns a guest to favorites', () => {
+  const origin = '/search?q=keyboard&category=86&source=merchant&sort=price-asc';
+  const url = new URL(loginHref('/account/favorites', origin), 'https://test.invalid');
+  assert.equal(url.searchParams.get('returnTo'), '/account/favorites');
+  assert.equal(authBackPath(url.searchParams.get('backTo')), origin);
+  for (const invalid of [undefined, '//example.com', '/account/favorites?page=2', '/signup']) {
+    assert.equal(authBackPath(invalid), '/');
   }
 });
 

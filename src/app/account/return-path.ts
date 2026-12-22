@@ -26,6 +26,13 @@ export function safeReturnPath(value: unknown) {
   return returnUrl.pathname === '/search' ? `/search${returnUrl.search}` : returnUrl.pathname;
 }
 
-export function loginHref(returnTo: string) {
-  return `/login?${new URLSearchParams({ returnTo: safeReturnPath(returnTo) })}`;
+export function authBackPath(value: unknown) {
+  const path = safeReturnPath(value);
+  return path.split('?')[0] === favoritesRoute ? '/' : path;
+}
+
+export function loginHref(returnTo: string, backTo?: string) {
+  const query = new URLSearchParams({ returnTo: safeReturnPath(returnTo) });
+  if (backTo !== undefined) query.set('backTo', authBackPath(backTo));
+  return `/login?${query}`;
 }

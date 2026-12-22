@@ -12,7 +12,8 @@ export default async function AccountNav({ returnTo = '/' }: { returnTo?: string
 
   return (
     <nav aria-label="회원 메뉴" className="account-nav">
-      <Link href="/account/favorites" prefetch={false} className="nav-favorites" aria-current={onFavorites ? 'page' : undefined}>
+      <Link href={session ? '/account/favorites' : loginHref('/account/favorites', returnTo)}
+        prefetch={false} className="nav-favorites" aria-current={onFavorites ? 'page' : undefined}>
         <Icon name="heart" />내 관심 상품
       </Link>
       {session ? (

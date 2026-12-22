@@ -2,22 +2,24 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAuth, getSession } from '../../server/auth';
 import AuthForm from './AuthForm';
-import { safeReturnPath } from './return-path';
+import { authBackPath, safeReturnPath } from './return-path';
 import SiteHeader from '../SiteHeader';
 
 export default async function EmailAuthPage({ mode, searchParams }: Pick<PageProps<'/login'>, 'searchParams'> & {
   mode: 'login' | 'signup';
 }) {
-  const returnTo = safeReturnPath((await searchParams).returnTo);
+  const params = await searchParams;
+  const returnTo = safeReturnPath(params.returnTo);
+  const backTo = authBackPath(params.backTo ?? returnTo);
   if (await getSession()) redirect(returnTo);
 
   const isSignUp = mode === 'signup';
   const title = isSignUp ? '회원 가입' : '로그인';
-  const alternatePageHref = { pathname: isSignUp ? '/login' : '/signup', query: { returnTo } };
+  const alternatePageHref = { pathname: isSignUp ? '/login' : '/signup', query: { returnTo, backTo } };
 
   return (
     <div className="auth-layout">
-      <SiteHeader authBack={returnTo === '/' ? '/search' : returnTo} />
+      <SiteHeader authBack={backTo} />
       <main id="main" className="auth-main">
         <section className="auth-card" aria-labelledby="auth-title">
           <h1 id="auth-title">{title}</h1>
