@@ -18,6 +18,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
   const sources = [...new Set(products.map((product) => product.source))];
   const source = typeof params.source === 'string' && sources.includes(params.source) ? params.source : '';
   const sort = params.sort === 'price-asc' || params.sort === 'price-desc' ? params.sort : '';
+  const browse = !booksOnly && params.browse === '1';
   const sortDirection = sort === 'price-desc' ? -1 : 1;
   const visibleProducts = products.filter((product) => !source || product.source === source);
   if (sort) {
@@ -31,7 +32,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
   const searchQuery = new URLSearchParams();
   if (keyword) searchQuery.set('q', keyword);
   if (category) searchQuery.set('category', category);
-  if (params.browse === '1' && !booksOnly) searchQuery.set('browse', '1');
+  if (browse) searchQuery.set('browse', '1');
   if (source) searchQuery.set('source', source);
   if (sort) searchQuery.set('sort', sort);
 
@@ -47,6 +48,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
   const categoryLabel = featuredSearchCategories(booksOnly).find(({ value }) => value === category)?.label
     ?? categories.find(({ id }) => id === category)?.name;
   const empty = submitted && (categoryUnavailable || (hasSearchCriteria && complete)) && products.length === 0;
+  const browsingAll = browse && !keyword && !category && !source && !sort;
   const searchPath = searchHref();
   const count = visibleProducts.length;
 
@@ -76,11 +78,17 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           </p>}
           {empty && <section className="empty-state search-empty" aria-labelledby="search-empty-title">
             <span className="empty-icon"><Icon name="emptySearch" /></span>
-            <h2 id="search-empty-title">조건에 맞는 상품이나 도서를 찾지 못했습니다</h2>
+            <h2 id="search-empty-title">
+              {browsingAll ? '현재 표시할 상품이 없습니다' : '조건에 맞는 상품이나 도서를 찾지 못했습니다'}
+            </h2>
             <div className="empty-actions">
               {category && !categoryUnavailable && <Link className="button button-primary"
                 href={searchHref({ category: '', source: '', browse: keyword ? '' : '1' })}>전체 카테고리에서 다시 찾기</Link>}
-              <Link className="button" href="/search">검색 조건 초기화</Link>
+              {browsingAll
+                ? <Link className="button" href="/">홈으로 돌아가기</Link>
+                : <Link className="button" href={booksOnly ? '/search' : '/search?browse=1'}>
+                    {booksOnly ? '새로 검색' : '검색 조건 초기화'}
+                  </Link>}
             </div>
           </section>}
           {count > 0 && <>
