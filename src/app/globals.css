@@ -74,7 +74,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .nav-favorites:hover, .nav-favorites[aria-current] { color: var(--accent-soft); background: var(--raised); }
 .nav-favorites[aria-current] .icon { color: inherit; fill: currentColor; }
 .site-footer { color: var(--muted); border-top: 1px solid var(--border); font-size: 13px; }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 23px; }
+.footer-inner { padding-block: 23px; }
 
 .search-panel { padding-block: 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
 .home-search { padding-block: 32px; }
