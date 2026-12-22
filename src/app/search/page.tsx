@@ -57,10 +57,10 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           <div className="search-summary">
             <div className="search-criteria">
               <span>현재 검색 조건:</span>
-              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거">
-                검색어: {keyword} <Icon name="close" /></Link>}
+              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거" title={keyword}>
+                <span className="filter-tag-text">검색어: {keyword}</span><Icon name="close" /></Link>}
               {categoryLabel && <Link className="filter-tag" href={searchHref({ category: '', source: '' })} aria-label="카테고리 제거">
-                카테고리: {categoryLabel} <Icon name="close" /></Link>}
+                <span className="filter-tag-text">카테고리: {categoryLabel}</span><Icon name="close" /></Link>}
             </div>
             <span>{count ? `총 ${source ? 1 : sources.length}개 출처 · ${count}개 상품` : '0개 상품'}</span>
           </div>

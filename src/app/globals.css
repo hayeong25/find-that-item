@@ -100,7 +100,8 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .search-summary, .search-criteria { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .search-summary { min-height: 26px; justify-content: space-between; margin-top: 16px; color: var(--muted); font-size: 12px; }
 .search-criteria { min-width: 0; }
-.filter-tag { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 11px; border: 1px solid var(--border); border-radius: 4px; color: var(--accent-soft); background: var(--raised); font-weight: 700; overflow-wrap: anywhere; }
+.filter-tag { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; max-width: min(32rem, 100%); min-width: 0; padding: 2px 11px; border: 1px solid var(--border); border-radius: 4px; color: var(--accent-soft); background: var(--raised); font-weight: 700; }
+.filter-tag-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filter-tag:hover { border-color: var(--accent-soft); }
 .filter-tag .icon { width: 14px; height: 14px; }
 .search-layout { min-height: 100dvh; display: flex; flex-direction: column; }
