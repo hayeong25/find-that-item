@@ -28,10 +28,8 @@ export default async function HomePage() {
             const products = productLists?.[id] ?? [];
             return (
               <ProductShelf key={id} id={id} title={hotdeal ? <>오늘의 핫딜{products.some(({ endsAt }) => endsAt) &&
-                <span className="section-badge">마감 임박</span>}</> : '추천 상품 및 도서'}
-                action={hotdeal
-                  ? <Link className="text-action" href="/search?browse=1">전체 결과 보기 <Icon name="right" /></Link>
-                  : <span className="section-note">검색량이 많은 인기 항목</span>}
+                <span className="section-badge">마감 임박</span>}</> : '추천 상품과 도서'}
+                action={hotdeal && <Link className="text-action" href="/search?browse=1">전체 결과 보기 <Icon name="right" /></Link>}
                 products={products.slice(0, 4)} returnTo="/">
                 {!products.length && <p className="notice">{productLists ? '현재 표시할 상품이 없습니다.' : '상품을 불러오지 못했습니다.'}</p>}
               </ProductShelf>

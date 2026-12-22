@@ -118,7 +118,6 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding-bottom: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
 .section-heading h1, .section-heading h2, .auth-card h1 { font-size: 24px; line-height: 1.5; letter-spacing: -.025em; }
 .section-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 4px; vertical-align: 3px; background: var(--offer); color: var(--ink); font-size: 12px; letter-spacing: normal; }
-.section-note { color: var(--muted); font-size: 13px; }
 .notice { margin-block: 8px; color: var(--muted); }
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .product-card { height: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
