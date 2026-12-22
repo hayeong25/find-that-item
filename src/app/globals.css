@@ -80,7 +80,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .home-search { padding-block: 32px; }
 .home-search h1 { margin-bottom: 22px; font-size: clamp(25px, 4vw, 36px); line-height: 1.28; letter-spacing: -.025em; }
 .search-form { display: flex; flex-wrap: wrap; gap: 8px; }
-.home-search .search-form { max-width: 768px; }
+.search-fields { display: flex; flex: 0 1 100%; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.home-search .search-fields { max-width: 768px; }
 .home-search .search-form .button { min-width: 100px; }
 .search-keyword { position: relative; flex: 1; min-width: 0; }
 .search-keyword .icon { position: absolute; top: 50%; left: 13px; width: 18px; height: 18px; color: var(--muted); transform: translateY(-50%); pointer-events: none; }

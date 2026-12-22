@@ -19,31 +19,33 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
           {home ? (booksOnly ? '예스24 도서 검색' : '국내 최저가 상품·도서, 딱 한 번에') : '검색 결과'}
         </h1>
         <form className="search-form" role="search" action="/search" method="get" key={`${keyword}:${selected}`}>
-          <label className="search-keyword">
-            <span className="sr-only">검색어</span>
-            <Icon name="search" />
-            <input name="q" type="search" defaultValue={keyword} maxLength={maxSearchLength} required={booksOnly}
-              placeholder="상품명, 도서명, 브랜드 검색" />
-          </label>
-          {(!home || booksOnly) && <label className="search-category">
-            <span className="sr-only">카테고리</span>
-            <select name="category" defaultValue={activeCategory ? selected : ''}>
-              <option value="">전체 카테고리</option>
-              {featured.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-              {groups.get(null)?.map((root) => (
-                <optgroup key={root.id} label={booksOnly ? '도서' : root.name}>
-                  {!booksOnly && <option value={root.id}>{root.name}</option>}
-                  {groups.get(root.id)?.flatMap((group) => [
-                    ...(!booksOnly ? [<option key={group.id} value={group.id}>{group.name} 전체</option>] : []),
-                    ...(groups.get(group.id) ?? []).map((leaf) => (
-                      <option key={leaf.id} value={leaf.id}>{booksOnly ? leaf.name : `${group.name} / ${leaf.name}`}</option>
-                    )),
-                  ])}
-                </optgroup>
-              ))}
-            </select>
-          </label>}
-          <button className="button button-primary" type="submit">{home ? '검색하기' : '다시 검색'}</button>
+          <div className="search-fields">
+            <label className="search-keyword">
+              <span className="sr-only">검색어</span>
+              <Icon name="search" />
+              <input name="q" type="search" defaultValue={keyword} maxLength={maxSearchLength} required={booksOnly}
+                placeholder="상품명, 도서명, 브랜드 검색" />
+            </label>
+            {(!home || booksOnly) && <label className="search-category">
+              <span className="sr-only">카테고리</span>
+              <select name="category" defaultValue={activeCategory ? selected : ''}>
+                <option value="">전체 카테고리</option>
+                {featured.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                {groups.get(null)?.map((root) => (
+                  <optgroup key={root.id} label={booksOnly ? '도서' : root.name}>
+                    {!booksOnly && <option value={root.id}>{root.name}</option>}
+                    {groups.get(root.id)?.flatMap((group) => [
+                      ...(!booksOnly ? [<option key={group.id} value={group.id}>{group.name} 전체</option>] : []),
+                      ...(groups.get(group.id) ?? []).map((leaf) => (
+                        <option key={leaf.id} value={leaf.id}>{booksOnly ? leaf.name : `${group.name} / ${leaf.name}`}</option>
+                      )),
+                    ])}
+                  </optgroup>
+                ))}
+              </select>
+            </label>}
+            <button className="button button-primary" type="submit">{home ? '검색하기' : '다시 검색'}</button>
+          </div>
           {home && !booksOnly && <fieldset className="search-chips">
             <legend className="sr-only">카테고리</legend>
             <span aria-hidden="true">카테고리</span>
