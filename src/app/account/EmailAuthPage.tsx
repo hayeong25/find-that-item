@@ -12,7 +12,7 @@ export default async function EmailAuthPage({ mode, searchParams }: Pick<PagePro
   if (await getSession()) redirect(returnTo);
 
   const isSignUp = mode === 'signup';
-  const title = isSignUp ? '회원가입' : '로그인';
+  const title = isSignUp ? '회원 가입' : '로그인';
   const alternatePageHref = { pathname: isSignUp ? '/login' : '/signup', query: { returnTo } };
 
   return (
@@ -24,11 +24,11 @@ export default async function EmailAuthPage({ mode, searchParams }: Pick<PagePro
           <AuthForm mode={mode} returnTo={returnTo} available={Boolean(getAuth())} />
           <div className="auth-alternate">
             <span>{isSignUp ? '이미 계정이 있으신가요?' : '아직 계정이 없으신가요?'}</span>
-            <Link href={alternatePageHref}>{isSignUp ? '로그인으로 이동' : '회원가입'}</Link>
+            <Link href={alternatePageHref}>{isSignUp ? '로그인으로 이동' : '회원 가입'}</Link>
           </div>
         </section>
       </main>
-      <footer className="site-footer auth-footer">딱찾템 · 국내 온라인 상품·도서 탐색 서비스</footer>
+      <footer className="site-footer auth-footer">딱찾템 | 국내 온라인 상품 및 도서 검색 서비스</footer>
     </div>
   );
 }

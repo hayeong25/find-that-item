@@ -5,6 +5,7 @@ import { featuredSearchCategories } from '../../products/search-categories';
 import { maxSearchLength, searchProducts } from '../../server/products/search-products';
 import Icon from '../Icon';
 import SiteHeader from '../SiteHeader';
+import { formatDisplayText } from '../display-text';
 import SearchSort from './SearchSort';
 
 export const dynamic = 'force-dynamic';
@@ -57,12 +58,12 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           <div className="search-summary">
             <div className="search-criteria">
               <span>현재 검색 조건:</span>
-              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거" title={keyword}>
-                <span className="filter-tag-text">검색어: {keyword}</span><Icon name="close" /></Link>}
+              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거" title={formatDisplayText(keyword)}>
+                <span className="filter-tag-text">검색어: {formatDisplayText(keyword)}</span><Icon name="close" /></Link>}
               {categoryLabel && <Link className="filter-tag" href={searchHref({ category: '', source: '' })} aria-label="카테고리 제거">
-                <span className="filter-tag-text">카테고리: {categoryLabel}</span><Icon name="close" /></Link>}
+                <span className="filter-tag-text">카테고리: {formatDisplayText(categoryLabel)}</span><Icon name="close" /></Link>}
             </div>
-            <span>{count ? `총 ${source ? 1 : sources.length}개 출처 · ${count}개 상품` : '0개 상품'}</span>
+            <span>{count ? `출처 ${source ? 1 : sources.length}곳, 상품 ${count}개` : '상품 0개'}</span>
           </div>
         </ProductSearchPanel>
         <div className={`shell search-content${empty ? ' search-content-empty' : ''}`}>
@@ -86,7 +87,7 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
             <div className="results-toolbar">
               <nav className="source-filters" aria-label="상품 출처">
                 {['', ...sources].map((name) => <Link className="chip" aria-current={name === source ? 'true' : undefined}
-                  key={name} href={searchHref({ source: name })}>{name || '전체 출처'}</Link>)}
+                  key={name} href={searchHref({ source: name })}>{name ? formatDisplayText(name) : '전체 출처'}</Link>)}
               </nav>
               <SearchSort path={searchPath} sort={sort} />
             </div>

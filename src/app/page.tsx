@@ -41,8 +41,8 @@ export default async function HomePage() {
       </main>
       <footer className="site-footer">
         <div className="shell footer-inner">
-          <span>딱찾템 · 국내 온라인 상품·도서 출처 탐색 서비스 (구매는 외부 판매처에서 진행됩니다)</span>
-          <span>일부 결과는 제휴 링크를 포함할 수 있습니다</span>
+          <span>딱찾템 | 국내 온라인 상품 및 도서 검색 서비스 (구매는 외부 판매처에서 진행됩니다)</span>
+          <span>일부 결과에는 제휴 링크가 포함될 수 있습니다.</span>
         </div>
       </footer>
     </>

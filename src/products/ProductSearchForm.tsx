@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Category } from '../server/products/repository';
 import { maxSearchLength } from '../server/products/search-products';
 import Icon from '../app/Icon';
+import { formatDisplayText } from '../app/display-text';
 import { featuredSearchCategories, rootSearchCategories } from './search-categories';
 
 type Props = { categories: Category[]; keyword?: string; selected?: string; booksOnly?: boolean; home?: boolean; children?: ReactNode };
@@ -16,7 +17,7 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
     <section className={`search-panel${home ? ' home-search' : ''}`} aria-labelledby="search-title">
       <div className="shell">
         <h1 id="search-title" className={home ? undefined : 'sr-only'}>
-          {home ? (booksOnly ? '예스24 도서 검색' : '국내 최저가 상품·도서, 딱 한 번에') : '검색 결과'}
+          {home ? (booksOnly ? '예스24 도서 검색' : '국내 상품과 도서 최저가, 딱 한 번에') : '검색 결과'}
         </h1>
         <form className="search-form" role="search" action="/search" method="get" key={`${keyword}:${selected}`}>
           <div className="search-fields">
@@ -30,14 +31,16 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
               <span className="sr-only">카테고리</span>
               <select name="category" defaultValue={activeCategory ? selected : ''}>
                 <option value="">전체 카테고리</option>
-                {featured.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                {featured.map(({ value, label }) => <option key={value} value={value}>{formatDisplayText(label)}</option>)}
                 {groups.get(null)?.map((root) => (
-                  <optgroup key={root.id} label={booksOnly ? '도서' : root.name}>
-                    {!booksOnly && <option value={root.id}>{root.name}</option>}
+                  <optgroup key={root.id} label={booksOnly ? '도서' : formatDisplayText(root.name)}>
+                    {!booksOnly && <option value={root.id}>{formatDisplayText(root.name)}</option>}
                     {groups.get(root.id)?.flatMap((group) => [
-                      ...(!booksOnly ? [<option key={group.id} value={group.id}>{group.name} 전체</option>] : []),
+                      ...(!booksOnly ? [<option key={group.id} value={group.id}>{formatDisplayText(group.name)} 전체</option>] : []),
                       ...(groups.get(group.id) ?? []).map((leaf) => (
-                        <option key={leaf.id} value={leaf.id}>{booksOnly ? leaf.name : `${group.name} / ${leaf.name}`}</option>
+                        <option key={leaf.id} value={leaf.id}>
+                          {booksOnly ? formatDisplayText(leaf.name) : `${formatDisplayText(group.name)} › ${formatDisplayText(leaf.name)}`}
+                        </option>
                       )),
                     ])}
                   </optgroup>
@@ -52,7 +55,7 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
             {[{ id: '', name: '전체' }, ...rootSearchCategories].map(({ id, name }) => (
               <label className="chip-option" key={id}>
                 <input className="sr-only" type="radio" name="category" value={id} defaultChecked={!id} />
-                <span className="chip">{name}</span>
+                <span className="chip">{formatDisplayText(name)}</span>
               </label>
             ))}
           </fieldset>}

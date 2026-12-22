@@ -23,7 +23,7 @@ function getAuthError(status: number, code: string | undefined, isSignUp: boolea
   if (!isSignUp && (code === 'INVALID_EMAIL_OR_PASSWORD' || status === 401)) {
     return { field: 'password', message: '비밀번호를 다시 확인해 주세요.' };
   }
-  return { message: '이름, 이메일과 비밀번호를 확인해 주세요.' };
+  return { message: isSignUp ? '이름, 이메일, 비밀번호를 확인해 주세요.' : '이메일과 비밀번호를 확인해 주세요.' };
 }
 
 function useAuthRequest(returnTo: string, fallback: string) {
@@ -92,7 +92,7 @@ export default function AuthForm({ mode, returnTo, available }: { mode: 'login' 
           <div className="auth-field" key={name}>
             <label htmlFor={`auth-${name}`}>{label}</label>
             <input id={`auth-${name}`} name={name} type={name === 'name' ? 'text' : name}
-              placeholder={name === 'password' ? (isSignUp ? '영문, 숫자 포함 8자 이상' : '비밀번호를 입력하세요') : placeholder}
+              placeholder={name === 'password' ? (isSignUp ? '8자 이상 입력해 주세요' : '비밀번호를 입력해 주세요') : placeholder}
               autoComplete={name === 'password' ? (isSignUp ? 'new-password' : 'current-password') : name}
               minLength={name === 'password' && isSignUp ? 8 : undefined} maxLength={authInputLimits[name]}
               aria-invalid={fieldError ? true : undefined} aria-describedby={fieldError ? 'auth-error' : undefined} required />
