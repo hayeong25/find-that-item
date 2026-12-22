@@ -32,18 +32,23 @@ async function findFavoriteProduct({ provider, scope, key }: FavoriteItem) {
 }
 
 export async function listFavorites(userId: string, page: number) {
-  const { rows } = await getPool().query<FavoriteRow>(`
-    SELECT id, provider, item_scope AS scope, item_key AS key
-    FROM user_favorites
-    WHERE user_id = $1
-    ORDER BY created_at DESC, id DESC
-    LIMIT $2 OFFSET $3
-  `, [userId, favoritesPageSize + 1, (page - 1) * favoritesPageSize]);
-  const items = await Promise.all(rows.slice(0, favoritesPageSize).map(async (row) => ({
+  const { rows } = await getPool().query<{ total: string; favorite: FavoriteRow | null }>(`
+    SELECT total, CASE WHEN items.id IS NOT NULL THEN to_jsonb(items) - 'created_at' END AS favorite
+    FROM (SELECT count(*) AS total FROM user_favorites WHERE user_id = $1) AS totals
+    LEFT JOIN LATERAL (
+      SELECT id, provider, item_scope AS scope, item_key AS key, created_at
+      FROM user_favorites WHERE user_id = $1
+      ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3
+    ) AS items ON TRUE
+    ORDER BY items.created_at DESC, items.id DESC
+  `, [userId, favoritesPageSize, (page - 1) * favoritesPageSize]);
+  const total = Number(rows[0].total);
+  const favorites = rows.flatMap(({ favorite }) => favorite ? [favorite] : []);
+  const items = await Promise.all(favorites.map(async (row) => ({
     id: row.id,
     product: await findFavoriteProduct(row).catch(() => null),
   })));
-  return { items, hasNextPage: rows.length > favoritesPageSize };
+  return { items, total, totalPages: Math.ceil(total / favoritesPageSize) };
 }
 
 export async function addFavorite(userId: string, item: FavoriteItem) {

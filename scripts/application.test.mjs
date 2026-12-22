@@ -150,7 +150,7 @@ function favoriteFields(html) {
 test('production pages and public APIs support search, email sessions, favorites, and cron access', {
   skip: !enabled && 'requires a production build, TEST_DATABASE_URL and TEST_APP_HTTP=1',
 }, async (t) => {
-  const { request, category, useSession } = await startApplication(t);
+  const { request, db, category, useSession } = await startApplication(t);
   const search = `/search?category=${category}`;
   const favorites = '/account/favorites';
   const home = await (await request('/')).text();
@@ -210,7 +210,14 @@ test('production pages and public APIs support search, email sessions, favorites
   assert.match(saved, /테스트용 소파/);
   assert.match(saved, /총 1개 \(1 \/ 1 페이지\)/);
   await submitFavorite(favorites);
-  assert.match(await (await request(favorites)).text(), /등록된 관심 상품이 없습니다/);
+  assert.match(await (await request(favorites)).text(), /아직 찜한 상품이 없습니다/);
+
+  await db.query(`INSERT INTO user_favorites (user_id, provider, item_scope, item_key)
+    SELECT $1, 'adpick', 'fixture', 'expired-' || id FROM generate_series(1, 9) AS id`, [session.user.id]);
+  const secondPage = await (await request(favorites + '?page=2')).text();
+  assert.match(secondPage, /총 9개 \(2 \/ 2 페이지\)/);
+  assert.match(secondPage, /현재 상품 정보를 확인할 수 없음/);
+  assert.equal((await request(favorites + '?page=3')).headers.get('location'), favorites + '?page=2');
 
   await auth('sign-out', 200, {});
   assert.equal(await (await auth('get-session', 200)).json(), null);
@@ -264,7 +271,7 @@ test('a Vercel deployment can search and favorite books with Adpick disabled', {
     const form = favoriteFields(await (await request(path)).text());
     assert.equal((await request(path, { method: 'POST', body: form })).status, 303);
   }
-  assert.match(await (await request(favorites)).text(), /등록된 관심 상품이 없습니다/);
+  assert.match(await (await request(favorites)).text(), /아직 찜한 상품이 없습니다/);
 
   const denied = await request('/api/cron/adpick-sync');
   assert.equal(denied.status, 401);

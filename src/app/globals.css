@@ -139,7 +139,7 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .favorite-action { margin: 0; }
 .favorite-action [role='alert'] { margin-top: 4px; padding: 4px; color: var(--accent-soft); background: var(--surface); font-size: 12px; }
 
-.favorites-page { padding-block: 30px 48px; }
+.favorites-page { padding-block: 31px 48px; }
 .favorites-heading { margin-bottom: 24px; }
 .favorites-heading > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .favorites-heading span { color: var(--muted); }
