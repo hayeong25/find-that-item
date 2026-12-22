@@ -1,45 +1,87 @@
 import Link from 'next/link';
 import { ProductShelf } from '../../products/ProductCard';
-import { maxSearchLength, searchProducts } from '../../server/products/search-products';
 import ProductSearchPanel from '../../products/ProductSearchForm';
+import { featuredSearchCategories } from '../../products/search-categories';
+import { maxSearchLength, searchProducts } from '../../server/products/search-products';
+import Icon from '../Icon';
+import SearchSort from './SearchSort';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
+  const params = await searchParams;
   const {
-    input: { keyword, category },
-    categories,
-    products,
-    notices,
-    submitted,
-    valid,
-    booksOnly,
-    hasSearchCriteria,
-    complete,
-  } = await searchProducts(await searchParams);
+    input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, hasSearchCriteria, complete,
+  } = await searchProducts(params);
+  const sources = [...new Set(products.map((product) => product.source))];
+  const source = typeof params.source === 'string' && sources.includes(params.source) ? params.source : '';
+  const sort = params.sort === 'price-asc' || params.sort === 'price-desc' ? params.sort : '';
+  const sortDirection = sort === 'price-desc' ? -1 : 1;
+  const visibleProducts = products.filter((product) => !source || product.source === source);
+  if (sort) {
+    visibleProducts.sort((a, b) => {
+      if (a.priceKrw === null) return b.priceKrw === null ? 0 : 1;
+      if (b.priceKrw === null) return -1;
+      return (a.priceKrw - b.priceKrw) * sortDirection;
+    });
+  }
 
-  const query = new URLSearchParams();
-  if (keyword) query.set('q', keyword);
-  const unfilteredPath = query.size ? `/search?${query}` : '/search';
-  if (category) query.set('category', category);
-  const searchPath = query.size ? `/search?${query}` : '/search';
+  const searchQuery = new URLSearchParams();
+  if (keyword) searchQuery.set('q', keyword);
+  if (category) searchQuery.set('category', category);
+  if (source) searchQuery.set('source', source);
+  if (sort) searchQuery.set('sort', sort);
+
+  function searchHref(changes: Record<string, string> = {}) {
+    const query = new URLSearchParams(searchQuery);
+    for (const [name, value] of Object.entries(changes)) {
+      if (value) query.set(name, value);
+      else query.delete(name);
+    }
+    return query.size ? `/search?${query}` : '/search';
+  }
+
+  const categoryLabel = featuredSearchCategories(booksOnly).find(({ value }) => value === category)?.label
+    ?? categories.find(({ id }) => id === category)?.name;
+  const searchPath = searchHref();
+  const count = visibleProducts.length;
 
   return (
-    <main id="main" className="page-shell">
-      <ProductSearchPanel categories={categories} keyword={keyword.slice(0, maxSearchLength)} selected={category}
-        booksOnly={booksOnly} />
-      <ProductShelf id="results-title" title="검색 결과" products={products} returnTo={searchPath}>
-        {notices.map((notice) => (
-          <p key={notice} className="notice" role="status">{notice}</p>
-        ))}
-        {(!submitted || (valid && !hasSearchCriteria)) && <p className="notice">
-          {booksOnly ? '도서명이나 저자 이름을 입력해 주세요.' : '검색어를 입력하거나 카테고리를 선택해 주세요.'}
-        </p>}
-        {submitted && hasSearchCriteria && complete && products.length === 0 &&
-          <p className="notice">검색 조건에 맞는 상품이 없습니다.</p>}
-        {category && keyword && products.length === 0 &&
-          <p className="notice"><Link href={unfilteredPath}>전체 카테고리에서 다시 검색</Link></p>}
-      </ProductShelf>
-    </main>
+    <div className="search-layout">
+      <main id="main" className="search-main">
+        <ProductSearchPanel categories={categories} keyword={keyword.slice(0, maxSearchLength)} selected={category} booksOnly={booksOnly}>
+          <div className="search-summary">
+            <div className="search-criteria">
+              <span>현재 검색 조건:</span>
+              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거">
+                검색어: {keyword} <Icon name="close" /></Link>}
+              {categoryLabel && <Link className="filter-tag" href={searchHref({ category: '', source: '' })} aria-label="카테고리 제거">
+                카테고리: {categoryLabel} <Icon name="close" /></Link>}
+            </div>
+            <span>{count ? `총 ${source ? 1 : sources.length}개 출처 · ${count}개 상품` : '0개 상품'}</span>
+          </div>
+        </ProductSearchPanel>
+        <div className="shell search-content">
+          {notices.map((notice) => <p key={notice} className="notice" role="status">{notice}</p>)}
+          {!complete && !count && category && keyword && <p className="notice">
+            <Link className="text-action" href={searchHref({ category: '', source: '' })}>전체 카테고리에서 다시 검색</Link>
+          </p>}
+          {(!submitted || (valid && !hasSearchCriteria)) && <p className="notice">
+            {booksOnly ? '도서명이나 저자 이름을 입력해 주세요.' : '검색어를 입력하거나 카테고리를 선택해 주세요.'}
+          </p>}
+          {submitted && hasSearchCriteria && complete && !count && <p className="notice">검색 조건에 맞는 상품이 없습니다.</p>}
+          {count > 0 && <>
+            <div className="results-toolbar">
+              <nav className="source-filters" aria-label="상품 출처">
+                {['', ...sources].map((name) => <Link className="chip" aria-current={name === source ? 'true' : undefined}
+                  key={name} href={searchHref({ source: name })}>{name || '전체 출처'}</Link>)}
+              </nav>
+              <SearchSort path={searchPath} sort={sort} />
+            </div>
+            <ProductShelf id="results-title" title="검색 결과" hideTitle products={visibleProducts} returnTo={searchPath} />
+          </>}
+        </div>
+      </main>
+    </div>
   );
 }
