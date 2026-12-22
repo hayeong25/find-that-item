@@ -1,5 +1,5 @@
 import type { ProductSummary } from '../../products/product-summary.ts';
-import { isFeaturedSearchCategory, resolveSearchCategories } from '../../products/search-categories.ts';
+import { isFeaturedSearchCategory, resolveSearchCategories, rootSearchCategories } from '../../products/search-categories.ts';
 import { isCatalogId } from '../validation.ts';
 import { listCategories, searchAdpick, type Category } from './repository.ts';
 import { searchYes24 } from './yes24.ts';
@@ -67,23 +67,25 @@ export async function searchProducts(params: SearchParams) {
   const input = parseSearch(params);
   const notices: string[] = [];
   const loadedCategories = await listCategories().catch(() => null);
-  const categories = loadedCategories ?? [];
+  const hasCatalogCategories = Boolean(loadedCategories?.length);
+  const categories = loadedCategories?.length ? loadedCategories : rootSearchCategories;
   const booksOnly = isAdpickDisabled();
   const availableCategories = booksOnly ? bookSearchCategories(categories) : categories;
   const selected = resolveSearchCategories(availableCategories, input.category, booksOnly);
   const products: ProductSummary[] = [];
-  if (!loadedCategories) notices.push('상품 분류를 불러오지 못했습니다.');
+  const categoryUnavailable = Boolean(input.category && !input.invalidCategory && !hasCatalogCategories);
+  if (categoryUnavailable) notices.push('현재 선택한 카테고리의 상품을 조회할 수 없습니다.');
   if (input.invalidKeyword) notices.push(`검색어는 ${maxSearchLength}자 이하로 한 번만 입력해 주세요.`);
-  if (input.invalidCategory || (input.category && loadedCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
+  if (input.invalidCategory || (input.category && hasCatalogCategories && !selected.length)) notices.push('등록된 카테고리를 선택해 주세요.');
   const valid = !input.invalidKeyword && !input.invalidCategory && (!input.category || selected.length > 0);
   const browse = !booksOnly && params.browse === '1';
   const submitted = Boolean(input.keyword || input.category || input.invalidKeyword || input.invalidCategory || browse);
   const hasSearchCriteria = valid && (!booksOnly || Boolean(input.keyword));
   const result = {
     input, categories: availableCategories, products, notices, submitted, valid, booksOnly,
-    hasSearchCriteria, complete: true,
+    hasSearchCriteria, complete: !categoryUnavailable,
   };
-  if (!submitted || !hasSearchCriteria) return result;
+  if (!submitted || !hasSearchCriteria || categoryUnavailable) return result;
 
   const filters = selected.length ? [...new Set(selected.flatMap((category) => leafIds(categories, category)))] : null;
   const books = yes24SearchCategories(categories, selected[0]);

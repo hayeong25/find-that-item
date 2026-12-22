@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 import type { Category } from '../server/products/repository';
 import { maxSearchLength } from '../server/products/search-products';
 import Icon from '../app/Icon';
-import { featuredSearchCategories } from './search-categories';
+import { featuredSearchCategories, rootSearchCategories } from './search-categories';
 
 type Props = { categories: Category[]; keyword?: string; selected?: string; booksOnly?: boolean; home?: boolean; children?: ReactNode };
 
 export default function ProductSearchPanel({ categories, keyword = '', selected = '', booksOnly = false, home = false, children }: Props) {
   const groups = Map.groupBy(categories, (category) => category.parent_id);
   const selectable = booksOnly ? categories.filter(({ level }) => level === 3) : categories;
-  const featured = featuredSearchCategories(booksOnly);
+  const featured = featuredSearchCategories(booksOnly).filter(({ value }) => booksOnly || value === selected);
   const activeCategory = featured.some(({ value }) => value === selected) || selectable.some(({ id }) => id === selected);
 
   return (
@@ -32,7 +32,7 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
               {featured.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               {groups.get(null)?.map((root) => (
                 <optgroup key={root.id} label={booksOnly ? '도서' : root.name}>
-                  {!booksOnly && <option value={root.id}>{root.name} 전체</option>}
+                  {!booksOnly && <option value={root.id}>{root.name}</option>}
                   {groups.get(root.id)?.flatMap((group) => [
                     ...(!booksOnly ? [<option key={group.id} value={group.id}>{group.name} 전체</option>] : []),
                     ...(groups.get(group.id) ?? []).map((leaf) => (
@@ -47,10 +47,10 @@ export default function ProductSearchPanel({ categories, keyword = '', selected 
           {home && !booksOnly && <fieldset className="search-chips">
             <legend className="sr-only">카테고리</legend>
             <span aria-hidden="true">카테고리</span>
-            {[{ value: '', label: '전체' }, ...featured].map(({ value, label }) => (
-              <label className="chip-option" key={value}>
-                <input className="sr-only" type="radio" name="category" value={value} defaultChecked={value === ''} />
-                <span className="chip">{label}</span>
+            {[{ id: '', name: '전체' }, ...rootSearchCategories].map(({ id, name }) => (
+              <label className="chip-option" key={id}>
+                <input className="sr-only" type="radio" name="category" value={id} defaultChecked={!id} />
+                <span className="chip">{name}</span>
               </label>
             ))}
           </fieldset>}

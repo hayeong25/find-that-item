@@ -12,18 +12,16 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const booksOnly = isAdpickDisabled();
   const [categories, productLists] = await Promise.all([
-    listCategories().catch(() => null),
+    booksOnly ? listCategories().catch(() => []) : [],
     booksOnly ? null : listHomeProducts().catch(() => null),
   ]);
-  const filters = booksOnly ? bookSearchCategories(categories ?? []) : categories ?? [];
+  const filters = booksOnly ? bookSearchCategories(categories) : [];
 
   return (
     <>
       <SiteHeader />
       <main id="main" className="home">
-        <ProductSearchPanel categories={filters} booksOnly={booksOnly} home>
-          {!categories && <p className="notice" role="status">카테고리를 불러오지 못했습니다.</p>}
-        </ProductSearchPanel>
+        <ProductSearchPanel categories={filters} booksOnly={booksOnly} home />
         {!booksOnly && <div className="shell home-shelves">
           {(['hotdeal', 'recommended'] as const).map((id) => {
             const hotdeal = id === 'hotdeal';

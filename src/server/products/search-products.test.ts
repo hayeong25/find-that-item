@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { resolveSearchCategories } from '../../products/search-categories.ts';
+import { resolveSearchCategories, rootSearchCategories } from '../../products/search-categories.ts';
 import type { Category } from './repository.ts';
 import { parseSearch, yes24SearchCategories } from './search-products.ts';
 import { parseYes24CategoryMap } from './yes24-category-map.ts';
+
+test('database-independent category options match taxonomy headings and seeded IDs', () => {
+  const document = readFileSync(new URL('../../../docs/상품 카테고리.md', import.meta.url), 'utf8');
+  const seed = readFileSync(new URL('../../../db/migrations/002_seed_categories.sql', import.meta.url), 'utf8');
+  const headings = [...new Set([...document.matchAll(/^\| ([가-힣][^|]*?) \| /gm)].map((match) => match[1]))].slice(1);
+  const seededRoots = [...seed.matchAll(/^\s*\((\d+), NULL, 1, '([^']+)'/gm)].map(([, id, name]) => ({ id, name }));
+  assert.deepEqual(rootSearchCategories.map(({ name }) => name), headings);
+  assert.deepEqual(rootSearchCategories.map(({ id, name }) => ({ id, name })), seededRoots);
+});
 
 test('search validates repeated parameters, keyword limits and PostgreSQL identifiers', () => {
   assert.deepEqual(parseSearch({ q: '  키보드   87키  ', category: '10' }), {
