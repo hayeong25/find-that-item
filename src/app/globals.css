@@ -74,6 +74,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .nav-favorites:hover, .nav-favorites[aria-current] { color: var(--accent-soft); background: var(--raised); }
 .nav-favorites[aria-current] .icon { color: inherit; fill: currentColor; }
 .site-footer { color: var(--muted); border-top: 1px solid var(--border); font-size: 13px; }
+.home-layout, .auth-layout { display: flex; flex-direction: column; min-height: 100dvh; }
+.home { flex: 1; }
 .footer-inner { padding-block: 23px; }
 
 .search-panel { padding-block: 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -158,7 +160,6 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .empty-state > .button { margin-top: 16px; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 42px; }
 
-.auth-layout { display: flex; flex-direction: column; min-height: 100dvh; }
 .auth-main { display: grid; flex: 1; place-items: center; padding: 24px; }
 .auth-card { width: min(448px, 100%); padding: 22px 24px 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .auth-card h1 { margin-bottom: 12px; }

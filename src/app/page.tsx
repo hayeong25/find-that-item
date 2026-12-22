@@ -18,7 +18,7 @@ export default async function HomePage() {
   const filters = booksOnly ? bookSearchCategories(categories) : [];
 
   return (
-    <>
+    <div className="home-layout">
       <SiteHeader />
       <main id="main" className="home">
         <ProductSearchPanel categories={filters} booksOnly={booksOnly} home />
@@ -42,6 +42,6 @@ export default async function HomePage() {
           딱찾템 | 국내 온라인 상품 및 도서 검색 서비스
         </div>
       </footer>
-    </>
+    </div>
   );
 }
