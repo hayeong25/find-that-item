@@ -87,7 +87,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .search-keyword input { width: 100%; height: 40px; padding: 0 12px 0 40px; }
 .home-search .search-keyword input { height: 48px; padding-left: 44px; }
 .home-search .search-keyword .icon { left: 15px; }
-.search-category select { width: 107px; height: 40px; }
+.search-category { max-width: min(26rem, 100%); }
+.search-category select { min-width: 150px; max-width: 100%; height: 40px; field-sizing: content; }
 select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2377808d' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; }
 .search-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex-basis: 100%; min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
 .search-chips > span { margin-right: 4px; color: var(--muted); font-size: 12px; }
@@ -125,14 +126,14 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .image-placeholder { display: grid; justify-items: center; gap: 4px; }
 .image-placeholder .icon { width: 30px; height: 30px; }
 .product-body { display: grid; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
-.product-body h3 { font-size: 15px; font-weight: 650; line-height: 22px; overflow-wrap: anywhere; }
+.product-body h3 { font-size: 15px; font-weight: 650; line-height: 22px; word-break: keep-all; overflow-wrap: anywhere; }
 .product-body h3 a:hover { text-decoration: underline; }
 .product-source { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 12px; color: var(--accent); font-weight: 700; }
 .affiliate-badge, .offer-badge { font-size: 12px; line-height: 18px; border-radius: 4px; }
 .affiliate-badge { padding-inline: 6px; color: var(--muted); background: var(--raised); font-weight: 500; }
 .offer-badge { position: absolute; top: 8px; left: 8px; padding-inline: 8px; color: var(--ink); background: var(--offer); font-weight: 700; }
 .product-price { font-size: 20px; line-height: 1.4; font-weight: 750; font-variant-numeric: tabular-nums; }
-.product-price-unknown { color: var(--muted); }
+.product-price-unknown { color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .product-favorite { position: absolute; right: 8px; bottom: 8px; }
 .favorite-button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid #ffffff20; border-radius: 50%; color: var(--text); background: #141518d9; }
 .favorite-button:hover, .favorite-button[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
@@ -151,7 +152,7 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
 .empty-state { display: grid; justify-items: center; padding: 48px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); text-align: center; }
 .empty-icon { display: grid; width: 56px; height: 56px; place-items: center; margin-bottom: 16px; border-radius: 50%; color: var(--muted); background: var(--raised); }
 .empty-icon .icon { width: 26px; height: 26px; }
-.empty-state h2 { font-size: 20px; line-height: 30px; letter-spacing: -.025em; }
+.empty-state h2 { font-size: 20px; line-height: 30px; letter-spacing: -.025em; word-break: keep-all; overflow-wrap: anywhere; }
 .empty-state p { margin-top: 2px; color: var(--muted); }
 .empty-state > .button { margin-top: 16px; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 42px; }
@@ -185,8 +186,8 @@ select { padding: 0 28px 0 11px; appearance: none; background-image: url("data:i
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .product-body { padding: 12px; }
   .search-panel:not(.home-search) .search-keyword { flex-basis: 100%; }
-  .search-category { flex: 1; }
-  .search-category select { width: 100%; }
+  .search-category { flex: 1; min-width: 0; }
+  .search-category select { width: 100%; min-width: 0; }
   .home-search .search-form .button { min-width: 0; padding-inline: 10px; }
   .auth-main { padding-inline: 16px; }
   .auth-card { padding-inline: 20px; }
