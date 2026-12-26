@@ -1,29 +1,20 @@
 # 국내 상품 검색 서비스
 
+[https://find-that-item.vercel.app](https://find-that-item.vercel.app)
+
 Open API로 제공 받은 상품 정보만 표시하는 국내 온라인 상품 검색 웹 사이트
 
 비로그인 사용자도 카테고리와 검색어로 상품을 찾고 판매처 상세 페이지로 이동 가능
 
 로그인한 회원은 마음에 드는 상품을 관심 상품으로 찜하고, 내 관심 상품 목록에서 조회하거나 해제 가능
 
-## 상품 카드
-
-| 항목 | 표시 기준 |
-| --- | --- |
-| 카테고리 | 상품 카테고리.md의 소분류로 연결하고 검색 필터에 사용 |
-| 대표 이미지 | 카드 상단에 크게 표시 |
-| 상품명 | 한눈에 읽히도록 줄이되 가격이 적용되는 모델, 용량 및 수량 유지 |
-| 가격 | 확인된 판매가를 강조. 가격 미확인 시 `판매처에서 가격 확인` 표시. 할인율과 마감 표시는 확인된 값이 있을 때만 표시 |
-| 상품 상세 링크 | 카드 또는 `상품 보러 가기`에서 판매처 상세 페이지로 이동. 판매자명과 배송 조건은 판매처 상세 페이지에서 확인 |
-| 출처와 제휴 | 제휴 링크에 제휴 관계 표시. 예스24 도서는 출처 표기와 상품 상세 링크 연결 |
-
 ## 상품 Open API
 
-| 제공처 | API | 용도와 저장 방식 |
-| --- | --- | --- |
-| 애드픽 | 추천 상품 `GET /apis/sdk_shopping.php` | 추천 목록 갱신, 유효한 표시 정보만 DB에 저장 |
-| 애드픽 | 핫딜 상품 `GET /apis/sdk_shopping_hotdeal.php` | 핫딜 목록 갱신, 유효한 표시 정보만 DB에 저장 |
-| 예스24 | 도서 검색 `GET /v1/goods/itemList` | 도서 검색어 요청 시 `category=BOOK`, `detail=N`으로 조회하고 화면 표시용 일시 캐시 사용 |
+| 제공처 | API |
+| --- | --- |
+| 애드픽 | 추천 상품 `GET /apis/sdk_shopping.php` |
+| 애드픽 | 핫딜 상품 `GET /apis/sdk_shopping_hotdeal.php` |
+| 예스24 | 도서 검색 `GET /v1/goods/itemList` |
 
 ## 기술 스택
 
@@ -40,3 +31,33 @@ Open API로 제공 받은 상품 정보만 표시하는 국내 온라인 상품 
 | DB 드라이버 | node-postgres (`pg`) | `8.23.1` | 서버의 PostgreSQL 연결 |
 | 회원 인증 | Better Auth | `1.7.30` | 이메일·비밀번호 인증과 세션 관리 |
 | 배포·호스팅 | Vercel | — | Next.js 웹 앱 배포와 서버 API 실행 |
+
+## 스크린샷
+
+### 홈
+
+![딱찾템 홈 화면](https://github.com/user-attachments/assets/3f68f177-6181-4812-a06a-f58f6a2484b2)
+
+### 상품 검색 결과
+
+![딱찾템 상품 검색 결과 화면](https://github.com/user-attachments/assets/c4503898-4ef5-43f2-b4a5-6b199199e07e)
+
+### 검색 결과 없음
+
+![딱찾템 검색 결과 없음 화면](https://github.com/user-attachments/assets/01397e72-fa98-468c-87d9-8d0f02b7a05d)
+
+### 로그인
+
+![딱찾템 로그인 화면](https://github.com/user-attachments/assets/5fce9a59-3de6-4fae-b6e0-77b5bbfd6e3d)
+
+### 회원 가입
+
+![딱찾템 회원 가입 화면](https://github.com/user-attachments/assets/39a51683-2202-4530-9ae1-a516f03ad778)
+
+### 내 관심 상품
+
+![딱찾템 내 관심 상품 화면](https://github.com/user-attachments/assets/124f4604-d346-4f7a-9be2-65e20ac55ea2)
+
+### 내 관심 상품 없음
+
+![딱찾템 내 관심 상품 없음 화면](https://github.com/user-attachments/assets/42c947ce-9c20-4195-b405-c69f46c81956)
