@@ -26,7 +26,15 @@ const card = `
   jsonb_build_object(
     'key', 'adpick:' || id, 'name', product_name,
     'priceKrw', CASE WHEN sale_price_krw BETWEEN 1 AND 9007199254740991 THEN sale_price_krw END,
-    'imageUrl', image_url, 'detailUrl', affiliate_url, 'source', '애드픽', 'affiliate', true
+    'imageUrl', image_url, 'detailUrl', affiliate_url, 'source', '애드픽', 'affiliate', true,
+    'sellerName', CASE merchant_key
+      WHEN 'aliexpress' THEN '알리익스프레스'
+      WHEN '11st' THEN '11번가'
+      WHEN 'feelway' THEN '필웨이'
+      WHEN 'eyoumall' THEN '이유몰'
+      WHEN 'cjthemarket' THEN 'CJ더마켓'
+      ELSE merchant_key
+    END
   ) || CASE WHEN $2::boolean
     THEN jsonb_build_object('favorite', jsonb_build_object('provider', 'adpick', 'scope', merchant_key, 'key', listing_key))
     ELSE '{}'::jsonb END AS product

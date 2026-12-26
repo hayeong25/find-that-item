@@ -11,6 +11,7 @@ export type ProductSummary = {
   imageUrl: string | null;
   detailUrl: string;
   source: string;
+  sellerName?: string;
   affiliate: boolean;
   discountPercent?: number;
   endsAt?: string;

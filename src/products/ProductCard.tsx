@@ -28,7 +28,7 @@ export default function ProductCard({ product, favorite }: { product: ProductSum
         {favorite && <div className="product-favorite">{favorite}</div>}
       </div>
       <div className="product-body">
-        <p className="product-source">{formatDisplayText(product.source)}{product.affiliate && ' (제휴)'}</p>
+        <p className="product-source">{formatDisplayText(product.sellerName ?? product.source)}{product.affiliate && ' (제휴)'}</p>
         <h3><a href={product.detailUrl} target="_blank" rel={product.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
           aria-label={`${name} 상품 보러 가기`}>{name}</a></h3>
         <p className={product.priceKrw !== null ? 'product-price' : 'product-price-unknown'}>
