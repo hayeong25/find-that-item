@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ProductShelf } from '../../products/ProductCard';
 import ProductSearchPanel from '../../products/ProductSearchForm';
+import { getSellerName } from '../../products/product-summary';
 import { featuredSearchCategories } from '../../products/search-categories';
 import { maxSearchLength, searchProducts } from '../../server/products/search-products';
 import Icon from '../Icon';
@@ -16,11 +17,15 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
     input: { keyword, category }, categories, products, notices, submitted, valid, booksOnly, browse,
     hasSearchCriteria, categoryUnavailable, complete,
   } = await searchProducts(params);
-  const sources = [...new Set(products.map((product) => product.source))];
-  const source = typeof params.source === 'string' && sources.includes(params.source) ? params.source : '';
+  const sellers = [...new Set(products.map(getSellerName))];
+  const requestedSource = typeof params.source === 'string' ? params.source : '';
+  const sellerSelected = sellers.includes(requestedSource);
+  const source = sellerSelected || products.some((product) => product.source === requestedSource) ? requestedSource : '';
   const sort = params.sort === 'price-asc' || params.sort === 'price-desc' ? params.sort : '';
   const sortDirection = sort === 'price-desc' ? -1 : 1;
-  const visibleProducts = products.filter((product) => !source || product.source === source);
+  const visibleProducts = products.filter((product) => !source || (sellerSelected ? getSellerName(product) : product.source) === source);
+  const visibleSellers = [...new Set(visibleProducts.map(getSellerName))];
+  const activeSeller = source && visibleSellers.length === 1 ? visibleSellers[0] : source;
   if (sort) {
     visibleProducts.sort((a, b) => {
       if (a.priceKrw === null) return b.priceKrw === null ? 0 : 1;
@@ -60,12 +65,12 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           <div className="search-summary">
             <div className="search-criteria">
               <span>현재 검색 조건:</span>
-              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거" title={formatDisplayText(keyword)}>
-                <span className="filter-tag-text">검색어: {formatDisplayText(keyword)}</span><Icon name="close" /></Link>}
               {categoryLabel && <Link className="filter-tag" href={searchHref({ category: '', source: '' })} aria-label="카테고리 제거">
                 <span className="filter-tag-text">카테고리: {formatDisplayText(categoryLabel)}</span><Icon name="close" /></Link>}
+              {keyword && <Link className="filter-tag" href={searchHref({ q: '', source: '' })} aria-label="검색어 제거" title={formatDisplayText(keyword)}>
+                <span className="filter-tag-text">검색어: {formatDisplayText(keyword)}</span><Icon name="close" /></Link>}
             </div>
-            <span>{count ? `출처 ${source ? 1 : sources.length}곳, 상품 ${count}개` : '상품 0개'}</span>
+            <span>상품 {count}개</span>
           </div>
         </ProductSearchPanel>
         <div className={`shell search-content${empty ? ' search-content-empty' : ''}`}>
@@ -93,9 +98,9 @@ export default async function SearchPage({ searchParams }: PageProps<'/search'>)
           </section>}
           {count > 0 && <>
             <div className="results-toolbar">
-              <nav className="source-filters" aria-label="상품 출처">
-                {['', ...sources].map((name) => <Link className="chip" aria-current={name === source ? 'true' : undefined}
-                  key={name} href={searchHref({ source: name })}>{name ? formatDisplayText(name) : '전체 출처'}</Link>)}
+              <nav className="source-filters" aria-label="상품 판매처">
+                {['', ...sellers].map((name) => <Link className="chip" aria-current={name === activeSeller ? 'true' : undefined}
+                  key={name} href={searchHref({ source: name })}>{name ? formatDisplayText(name) : '전체 판매처'}</Link>)}
               </nav>
               <SearchSort path={searchPath} sort={sort} />
             </div>

@@ -14,6 +14,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a href="#main" className="skip-link">본문으로 건너뛰기</a>
         {children}
+        <footer className="site-footer">
+          <div className="shell footer-inner">딱찾템 | 국내 온라인 상품 및 도서 검색 서비스</div>
+        </footer>
       </body>
     </html>
   );

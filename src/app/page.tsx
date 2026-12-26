@@ -37,11 +37,6 @@ export default async function HomePage() {
           })}
         </div>}
       </main>
-      <footer className="site-footer">
-        <div className="shell footer-inner">
-          딱찾템 | 국내 온라인 상품 및 도서 검색 서비스
-        </div>
-      </footer>
     </div>
   );
 }

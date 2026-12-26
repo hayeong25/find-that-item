@@ -17,3 +17,7 @@ export type ProductSummary = {
   endsAt?: string;
   favorite?: FavoriteItem;
 };
+
+export function getSellerName(product: ProductSummary) {
+  return product.sellerName ?? product.source;
+}

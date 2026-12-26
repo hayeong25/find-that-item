@@ -5,7 +5,7 @@ import { loginHref, safeReturnPath } from '../app/account/return-path';
 import { getSession } from '../server/auth';
 import { getFavoriteKey, getFavoriteKeys } from '../server/favorites';
 import ProductImage from './ProductImage';
-import type { ProductSummary } from './product-summary';
+import { getSellerName, type ProductSummary } from './product-summary';
 import Icon from '../app/Icon';
 import { formatDisplayText } from '../app/display-text';
 
@@ -28,7 +28,7 @@ export default function ProductCard({ product, favorite }: { product: ProductSum
         {favorite && <div className="product-favorite">{favorite}</div>}
       </div>
       <div className="product-body">
-        <p className="product-source">{formatDisplayText(product.sellerName ?? product.source)}</p>
+        <p className="product-source">{formatDisplayText(getSellerName(product))}</p>
         <h3><a href={product.detailUrl} target="_blank" rel={product.affiliate ? 'noopener noreferrer sponsored' : 'noopener noreferrer'}
           aria-label={`${name} 상품 보러 가기`}>{name}</a></h3>
         <p className={product.priceKrw !== null ? 'product-price' : 'product-price-unknown'}>

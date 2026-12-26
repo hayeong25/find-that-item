@@ -30,7 +30,6 @@ export default async function EmailAuthPage({ mode, searchParams }: Pick<PagePro
           </div>
         </section>
       </main>
-      <footer className="site-footer auth-footer">딱찾템 | 국내 온라인 상품 및 도서 검색 서비스</footer>
     </div>
   );
 }
